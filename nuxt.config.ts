@@ -101,5 +101,24 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: ['pinia-orm', 'pinia-orm/decorators']
     }
+  },
+
+  hooks: {
+    'vite:extendConfig'(config) {
+      if (config.css && 'devSourcemap' in config.css) {
+        const cssSourcemap = config.css.devSourcemap;
+        delete config.css.devSourcemap;
+        const currentSourcemap = typeof config.dev?.sourcemap === 'object' ? config.dev.sourcemap : {};
+        Object.assign(config, {
+          dev: {
+            ...config.dev,
+            sourcemap: {
+              ...currentSourcemap,
+              css: cssSourcemap
+            }
+          }
+        });
+      }
+    }
   }
 });
